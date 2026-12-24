@@ -33,6 +33,7 @@ jobs:
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
       - run: |
+          test -x build/Build/Products/Release-iphoneos/App.app/PlugIns/XmasWidget.appex/XmasWidget
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           zip -qry Christmas-unsigned.ipa Payload
@@ -48,7 +49,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" Christmas.apk Christmas-unsigned.ipa \
+          gh release create "v1.1.${{ github.run_number }}" Christmas.apk Christmas-unsigned.ipa \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "我的圣诞 v1.0.${{ github.run_number }}" \
-            --notes "安卓：下载 Christmas.apk 直接安装。iPhone：Christmas-unsigned.ipa 未签名，需要用 Sideloadly / AltStore 签名安装，见 README。"
+            --title "我的圣诞 v1.1.${{ github.run_number }}" \
+            --notes "安卓：下载 Christmas.apk 直接安装。iPhone：Christmas-unsigned.ipa 未签名，需要用 Sideloadly / AltStore 签名安装，见 README。灵动岛需要 iPhone 14 Pro 及以上、iOS 16.2+；用 Sideloadly 时不要删除 App 扩展。"

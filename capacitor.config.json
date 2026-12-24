@@ -2,5 +2,6 @@
   "appId": "com.christmas.solo",
   "appName": "我的圣诞",
   "webDir": "www",
-  "backgroundColor": "#10151f"
+  "backgroundColor": "#10151f",
+  "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_xmas" } }
 }

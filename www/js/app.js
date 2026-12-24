@@ -1,7 +1,7 @@
 (function () {
   const D = window.XMAS, N = window.Native || null, $ = s => document.querySelector(s);
   const KEY = 'xmas2026';
-  let S = { done: {}, notes: {}, hunt: {}, photos: [], goals: [{}, {}, {}], word: '', letter: null, orient: 'landscape', music: true, fire: true, mvol: .7, fvol: .5 };
+  let S = { done: {}, notes: {}, hunt: {}, photos: [], goals: [{}, {}, {}], word: '', letter: null, orient: 'landscape', music: true, fire: true, live: true, mvol: .7, fvol: .5 };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('存不下了，请删掉一张照片再试'); } };
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -72,9 +72,9 @@
 
   function dayView(d) {
     const list = acts(d), n = list.filter(a => S.done[a.id]).length;
-    return `<h2>${D.days[d].name}</h2><div class="sub">${D.days[d].sub} · 已完成 ${n}/${list.length}，每完成一项，圣诞树就亮一颗球</div>` +
+    return `<h2>${D.days[d].name}</h2><div class="sub">${D.days[d].sub} · 已完成 ${n}/${list.length}，每完成一项就亮一盏灯</div><button class="live" data-act="live">📌 灵动岛／通知栏常驻显示：${S.live ? '开' : '关'}</button>` +
       list.map(a => `<button class="item ${isNow(a) ? 'now' : ''} ${S.done[a.id] ? 'done' : ''}" data-open="${a.id}">
-        <span class="ic">${a.icon}</span><span class="tx"><b>${a.title}${a.isNew ? '<span class="tag">新</span>' : ''}</b>
+        <span class="th" style="background-image:url('${Photos.url(a.img)}')">${a.icon}</span><span class="tx"><b>${a.title}${a.isNew ? '<span class="tag">新</span>' : ''}</b>
         <small>${a.from} – ${a.to}${isNow(a) ? ' · 现在' : ''}</small></span><span>${S.done[a.id] ? '✅' : '›'}</span></button>`).join('');
   }
   function movieView() {
@@ -90,7 +90,8 @@
        <input type="range" min="0" max="1" step=".05" value="${S.mvol}" data-vol="mvol" style="width:100%">
        <label class="check"><input type="checkbox" data-set="fire" ${S.fire ? 'checked' : ''}>壁炉柴火声</label>
        <input type="range" min="0" max="1" step=".05" value="${S.fvol}" data-vol="fvol" style="width:100%">
-       <div class="sub">iPhone 上音量请用机身按键调节。</div>`;
+       <div class="sub">iPhone 上音量请用机身按键调节。</div>
+      <h3>实拍照片来源（维基共享资源）</h3>` + D.pictures.map(p => `<button class="credit" data-link="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file)}">${p.name}：${p.by}</button>`).join('');
   }
   const unlock = new Date(2027, 11, 24);
   function yearView() {
@@ -104,7 +105,7 @@
       ${l ? (new Date() >= unlock ? `<div class="note">${esc(l.text)}</div>` : `<div class="note">🔒 已封存。2027 年 12 月 24 日打开。\n封存于 ${l.date}</div>`)
           : `<textarea rows="5" id="letter" placeholder="现在的你过得怎样？希望那时的你……"></textarea><div class="row"><button class="gold" data-act="seal">封存这封信</button></div>`}
       <h3>不让它只停在圣诞</h3>
-      <div class="row"><button class="gold" data-act="remind">开启提醒</button><button data-act="export">导出我的记录</button></div>
+      <div class="row"><button class="gold" data-act="remind">重新设置提醒</button><button data-act="export">导出我的记录</button></div>
       <div class="sub">提醒包括：这两天的活动时间、元旦、2027 年每月 1 号回顾目标、明年开信日。记录只存在这台手机里，删掉 App 会一起删掉。</div>`;
   }
   function render() {
@@ -120,7 +121,7 @@
 
   function openAct(id) {
     const a = D.activities.find(x => x.id === id); cur = a;
-    let h = `<header><h2>${a.icon} ${a.title}</h2><button data-act="close">✕</button></header><div class="sub">${D.days[a.day].name} ${a.from} – ${a.to}</div>`;
+    let h = `<div class="banner" style="background-image:url('${Photos.url(a.img)}')"></div><header><h2>${a.icon} ${a.title}</h2><button data-act="close">✕</button></header><div class="sub">${D.days[a.day].name} ${a.from} – ${a.to}</div>`;
     if (a.reveal) {
       const note = S.notes[a.reveal];
       const early = new Date() < new Date(2026, 11, 25, 5);
@@ -136,7 +137,7 @@
     if (a.link) h += `<button data-link="${a.link.url}">${a.link.label}</button>`;
     if (a.inputs && a.inputs.some(f => f.key === 'hello')) h += '<button data-act="copy">复制这句话</button>';
     if (a.card) h += '<button data-act="memo">生成纪念卡</button>';
-    h += `<button class="gold" data-act="done">${S.done[id] ? '取消完成' : '完成，点亮一颗 ✨'}</button></div><div id="memoBox"></div>`;
+    h += `<button class="gold" data-act="done">${S.done[id] ? '取消完成' : '完成，点亮一盏 ✨'}</button></div><div id="memoBox"></div>`;
     sheet(h);
   }
 
@@ -213,24 +214,40 @@
     shareFile('christmas-2026.txt', t, true);
   }
 
-  /* ---------- 提醒 ---------- */
-  async function remind() {
-    if (!N) return toast('浏览器版没有提醒功能，请用安装包版本');
+  /* ---------- 提醒、灵动岛、常驻通知 ---------- */
+  // 还没结束、还没打勾的活动，按时间排好
+  function upcoming() {
+    const at = (day, hm) => { const [h, m] = hm.split(':').map(Number); return new Date(2026, 11, day, h, m).getTime(); };
+    return D.activities.filter(a => !S.done[a.id]).map(a => ({ start: at(a.day, a.from), end: at(a.day, a.to), icon: a.icon, title: a.title }))
+      .filter(a => a.end > Date.now()).sort((p, q) => p.start - q.start);
+  }
+  async function syncLive() {
+    if (!N) return;
+    try {
+      const items = upcoming();
+      if (!S.live || !items.length) return await N.XmasLive.stop();
+      const r = await N.XmasLive.show({ items });
+      if (r && r.ok === false && r.reason) toast(r.reason, 5000);
+    } catch (e) { toast('常驻显示没开成功：' + e.message, 5000); }
+  }
+  async function remind(loud) {
+    if (!N) return loud && toast('浏览器版没有提醒功能，请用安装包版本');
     try {
       const p = await N.LocalNotifications.requestPermissions();
-      if (p.display !== 'granted') return toast('没有通知权限，可以到系统设置里打开');
+      if (p.display !== 'granted') return loud && toast('没有通知权限，可以到系统设置里打开');
+      const old = await N.LocalNotifications.getPending();
+      if (old.notifications.length) await N.LocalNotifications.cancel({ notifications: old.notifications.map(n => ({ id: n.id })) });
       const list = [], add = (id, at, title, body) => at > new Date() && list.push({ id, title, body, schedule: { at, allowWhileIdle: true } });
-      D.activities.forEach((a, i) => { const [h, m] = a.from.split(':').map(Number); add(100 + i, new Date(2026, 11, a.day, h, m), `${a.icon} ${a.title}`, '圣诞时间到啦'); });
+      D.activities.forEach((a, i) => { const [h, m] = a.from.split(':').map(Number); if (!S.done[a.id]) add(100 + i, new Date(2026, 11, a.day, h, m), `${a.icon} ${a.title}`, `${a.from} – ${a.to}，点开看看怎么做`); });
       add(1, new Date(2027, 0, 1, 10), '🎆 新年快乐', '看一眼你的关键词和三个小目标');
       for (let m = 1; m < 12; m++) add(10 + m, new Date(2027, m, 1, 20), '🌱 每月小回顾', '目标走到哪了？做到一点点也算');
       add(99, new Date(2027, 11, 24, 17), '💌 时间胶囊解锁', '去年的你给你写了一封信');
-      await N.LocalNotifications.schedule({ notifications: list });
-      toast(`已设好 ${list.length} 个提醒`);
-    } catch (e) { toast('提醒设置失败：' + e.message); }
+      if (list.length) await N.LocalNotifications.schedule({ notifications: list });
+      if (loud) toast(`已设好 ${list.length} 个提醒`);
+    } catch (e) { if (loud) toast('提醒设置失败：' + e.message); }
   }
 
   /* ---------- 事件 ---------- */
-  const scenes = [['room', '🏠 客厅'], ['fire', '🔥 壁炉'], ['window', '❄️ 雪窗'], ['tree', '🎄 圣诞树'], ['candle', '🕯️ 烛光']];
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset;
@@ -241,7 +258,8 @@
     if (d.song) { load(+d.song); S.music = true; save(); syncAudio(); return render(); }
     switch (d.act) {
       case 'close': return close();
-      case 'scene': { const i = (scenes.findIndex(s => s[0] === Scene.mode) + 1) % scenes.length; Scene.mode = scenes[i][0]; b.textContent = scenes[i][1]; return; }
+      case 'scene': b.textContent = Scene.next(); return;
+      case 'live': S.live = !S.live; save(); syncLive(); return render();
       case 'full': document.body.classList.toggle('full'); b.textContent = document.body.classList.contains('full') ? '✕ 退出全屏' : '⛶ 全屏氛围'; return;
       case 'music': { const on = !(S.music || S.fire); S.music = on; S.fire = on; save(); syncAudio(); if (tab === 'sound') render(); return; }
       case 'surprise': Scene.burst(); ding(); return sheet(`<header><h2>🎲 圣诞盲盒</h2><button data-act="close">✕</button></header><div class="note">${D.surprises[Math.floor(Math.random() * D.surprises.length)]}</div><div class="row"><button class="gold" data-act="surprise">再抽一个</button></div>`);
@@ -251,8 +269,9 @@
         if (S.done[cur.id]) {
           ding(); Scene.burst();
           const all = D.activities.filter(a => !a.optional).every(a => S.done[a.id]);
-          toast(all ? '🌟 树顶的星星亮了！这两天，你把自己照顾得很好' : '✨ 树上又亮了一颗');
+          toast(all ? '🌟 整串灯都亮了！这两天，你把自己照顾得很好' : '✨ 又亮了一盏');
         }
+        syncLive();
         return close();
       }
       case 'timer': timer = timer && timer.id === cur.id ? null : { id: cur.id, end: Date.now() + cur.timer * 60000 }; $('#tm').textContent = fmt(cur.timer * 60); return;
@@ -263,7 +282,7 @@
         const text = $('#letter').value.trim(); if (!text) return toast('先写几句吧');
         S.letter = { text, date: new Date().toLocaleDateString('zh-CN') }; save(); ding(); return render();
       }
-      case 'remind': return remind();
+      case 'remind': return remind(true);
       case 'export': return exportText();
     }
   });
@@ -292,9 +311,11 @@
       else N.App.minimizeApp();
     });
     N.Browser.addListener('browserFinished', () => { syncAudio(); applyOrient(); });
-    N.App.addListener('resume', () => { applyOrient(); syncAudio(); });
+    N.App.addListener('resume', () => { applyOrient(); syncAudio(); syncLive(); });
   }
   applyOrient(); progress(); render(); tick(); syncAudio();
+  remind(false).then(syncLive);
+  setInterval(syncLive, 60000);
   setInterval(tick, 15000);
   setInterval(() => { if ($('#sheet').hidden && (tab === '24' || tab === '25')) { const s = $('#view').scrollTop; render(); $('#view').scrollTop = s; } }, 60000);
 })();

@@ -28,6 +28,8 @@
 	<string>用来保存你的圣诞纪念卡</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>用来把照片放进你的圣诞纪念册</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

@@ -1606,7 +1606,8 @@
 
   // src/native.js
   if (Capacitor.isNativePlatform()) {
-    window.Native = { ScreenOrientation, LocalNotifications, KeepAwake, Browser: Browser2, Filesystem, Share, App };
+    const XmasLive = registerPlugin("XmasLive");
+    window.Native = { XmasLive, convert: (u2) => Capacitor.convertFileSrc(u2), ScreenOrientation, LocalNotifications, KeepAwake, Browser: Browser2, Filesystem, Share, App };
   }
 })();
 /*! Bundled license information:
